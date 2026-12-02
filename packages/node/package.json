@@ -28,6 +28,6 @@
   },
   "dependencies": {
     "@senior-skills/core": "1.1.1",
-    "tar": "^7.4.3"
+    "tar": "^8.0.5"
   }
 }

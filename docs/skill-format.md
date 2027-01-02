@@ -3,6 +3,10 @@
 Version `1` of the package format. The specification is normative; anything not stated here is
 unspecified and may change.
 
+The [current catalog](../README.md) contains five independent Senior specialists.
+Their manifests have no dependencies, optional dependencies or suggestions. The examples
+below illustrate the general format and may use fictional package names.
+
 ## Package layout
 
 ```
@@ -45,29 +49,9 @@ its index, where it can see its own packages — this repository does exactly th
 
 ## `SKILL.md`
 
-```markdown
----
-name: java-performance
-description: >
-  Java performance engineering on the JVM: JIT compilation, garbage collection,
-  allocation pressure, and profiling methodology. Use when diagnosing a latency
-  regression, high CPU with normal GC, or slow startup. Does not cover SQL tuning.
----
-
-# Java Performance Engineering
-
-## Purpose
-
-...
-
-## Workflow
-
-...
-
-## Rules
-
-...
-```
+See the [GED entrypoint](../skills/senior-ged/SKILL.md) for a complete example.
+Its frontmatter supplies the name and activation rules. Its body checks evidence,
+routes each decision to one guide and defines how to verify the result.
 
 ### Required frontmatter
 
@@ -181,62 +165,10 @@ other file in the package is not installed, and `validate` says so.
 
 ## `skill.yaml`
 
-```yaml
-schemaVersion: 1
-
-name: java-performance
-version: 1.0.0
-description: Java performance engineering on the JVM.
-license: Apache-2.0
-keywords: [java, jvm, performance, profiling]
-
-authors:
-  - name: Jane Doe
-    email: jane@example.com
-    url: https://example.com
-
-homepage: https://example.com/java-performance
-repository:
-  type: git
-  url: https://github.com/org/agent-skills
-  directory: skills/java-performance
-
-compatibility:
-  agents:
-    - id: claude-code
-      minVersion: '>=2.0.0'
-    - id: codex
-
-files:
-  - SKILL.md
-  - skill.yaml
-  - references/
-  - examples/
-
-dependencies:
-  - name: jvm-gc-tuning
-    version: ^1.0.0
-
-optionalDependencies:
-  - name: java-basics
-    version: ^1.2.0
-
-suggests:
-  - retries-and-backoff
-  - flame-graph-analysis
-
-capabilities:
-  - reads-source
-
-integrity: sha256-Y4Is8pJpAyfkZYvFW9b5ItWwMD4FoxgADnY5XLR38O8=
-signatures: []
-
-agentOverrides:
-  codex:
-    interface:
-      display_name: Java Performance
-      short_description: JVM, JIT, GC and allocation diagnostics
-```
+The [GED manifest](../skills/senior-ged/skill.yaml) pairs with the example
+entrypoint above. It lists the packaged files, declares capabilities and supplies
+Codex presentation metadata. Use the [HCM manifest](../skills/senior-hcm-specialist/skill.yaml)
+for an example that also includes local tools and a documentation index.
 
 ### Field reference
 
@@ -268,54 +200,22 @@ during `publish`.
 
 ### What a dependency means
 
-A dependency is **"install this alongside, because this skill assumes it"** — a conceptual
-prerequisite or a routing target, not a code-level import.
+In the general package format, `dependencies` names packages required at installation
+and `optionalDependencies` describes compatible companions that may be absent.
+Dependency ranges must resolve against published versions. The registry build checks
+the versions and routing targets across packages. Single-package validation checks
+the local declaration only.
 
-That definition has three consequences worth stating, because the alternative reading —
-"this skill cannot function without" — leads people to declare too few, and to be surprised by
-the ones that are declared:
+The five specialists in this repository route directly to their own reference files.
+The [catalog tests](../scripts/specialist-catalog.test.mjs) reject dependencies,
+optional dependencies and suggestions for these packages.
 
-- **A dependency need not appear in the prose.** A skill may declare the reasoning discipline it
-  assumes without ever naming it, and a reader who has one without the other is missing something
-  the author relied on.
-- **But every routing target must be declared.** A row in a routing table — `| symptom | \`owning-skill\` |`— promises that the named skill is the one to go to. Nothing resolves a name found in prose, so
-the promise is only kept if the target installs alongside.`npm run registry:build` fails on a
-  table row whose target the package does not declare. This is the direction that matters: the
-  two older gates both ask whether a _declared_ dependency is real, and a hub once shipped a
-  29-row table with three dependencies declared — every other row a dead end.
-- **Routing runs both ways; `dependencies` cannot.** A hub routes to its specialists and they
-  route back, but the resolver refuses a cycle. Only one direction survives, and it is the hub's:
-  `gof-pattern-thinking` declares the twenty-odd `gof-*` skills its table routes to, and they no
-  longer declare it. A hub without its targets is broken; a specialist reached directly does not
-  need the overview it was chosen out of.
-- **A skill still works without its dependencies installed.** Nothing loads them at run time.
-  They are a packaging statement about what belongs together, which is why an unresolvable one
-  is an install-time error and never a run-time one.
-- **The range is a real constraint and is checked.** `npm run registry:build` resolves every
-  declared range against the versions the index publishes and refuses to write an index in which
-  one cannot be satisfied. `validate` cannot do this — it sees one package at a time — so a
-  dependency pinned to a major that no longer exists will pass `validate` and fail at install
-  unless the index build catches it first.
+### `suggests`
 
-Declare one when a reader arriving at this skill without the other would be misled, and leave it
-out when the other is merely adjacent. `optionalDependencies` is for the case where the pairing
-is useful but its absence is not a defect.
-
-### `suggests`, and why it is not a dependency
-
-A skill names other skills far more often than it can depend on them. "`retries-and-backoff` owns
-the mechanism", "see `io-uring-and-zero-copy` first", a depth ladder listing a family at three
-levels — each is a promise that the named skill is where to go next, and each strands the reader
-if that skill is absent.
-
-Making them all dependencies is not the fix. Measured across this catalogue, it puts 209 of 244
-skills in the transitive closure of a typical entry point: installing anything installs
-everything. So the pointer gets a weaker field.
-
-`suggests` is a list of **names**, deliberately without ranges. `agent-skills info` lists the
-declared pointers, and ordinary installation leaves them informational. To include them, use
-`agent-skills install <skill...> --with-suggests` or
-`agent-skills update <skill...> --with-suggests`.
+`suggests` lists companion packages by **name** without version ranges. `senior-skills info`
+shows the suggestions. Ordinary installations leave them out. To include them, use
+`senior-skills install <skill...> --with-suggests` or
+`senior-skills update <skill...> --with-suggests`.
 
 The flag includes only direct suggestions of the explicitly named skills' selected versions,
 plus their ordinary dependencies. It does not follow suggestions recursively. Suggested names
@@ -325,9 +225,9 @@ a missing suggested package or a conflicting version constraint fails resolution
 
 The option is per invocation and requires explicit names on `update`. Suggested packages already
 installed follow update's compatible-version policy unless `--major` is supplied. The installed
-packages remain managed after the command; the flag itself is not saved in manifests, receipts,
-or lockfiles. See [the option contract](install-suggests-option.md) for version selection,
-registry precedence, dry runs, and reporting.
+packages remain managed after the command. The flag itself is not saved in manifests, receipts,
+or lockfiles. The [suggestion tests](../packages/core/test/suggests.test.ts) exercise the
+installation and update behavior.
 
 The split is enforced, not conventional. `npm run registry:build` fails when a package names
 another published skill in its Markdown and declares it in neither list:
@@ -376,7 +276,7 @@ before it is computed.
 
 ## Validation rules
 
-`agent-skills validate <path>` reports every problem it finds, each with a stable rule id.
+`senior-skills validate <path>` reports every problem it finds, each with a stable rule id.
 
 **Errors** (installation refused):
 

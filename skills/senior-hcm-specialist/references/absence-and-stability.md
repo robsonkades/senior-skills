@@ -49,9 +49,9 @@ integration configuration before providing a runnable request. Public documentat
 of the generic service does not prove that these tables are released in the tenant.
 Do not invent `GetTiposAusencia`, a REST route, joins, pagination or a table allowlist.
 
-For FR320CON configuration, return limits and its documented lack of user
-abrangência enforcement, read
-[configured table reads](native-service-investigation.md#configured-table-reads-in-hcm-6104).
+Check [FR320CON](https://documentacao.senior.com.br/gestao-de-pessoas-hcm/6.10.4/vetorh/fr320con/)
+for enabled tables, excluded fields and the return limit. This service ignores
+user abrangência. Verify authorized row scope separately before querying.
 
 The narrower **`com.senior.g5.rh.fp.consultarColaborador` / `ConsultarColaborador`**
 requires `numEmp`, `tipCol`, `numCad` and returns `tMCSColaboradores` with

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "manual": "https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/sign-studio/",
+  "entry": "https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/sign-studio/",
+  "source": {
+    "url": "https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/sign-studio/adata/maintoc.json",
+    "fetchedAt": "2027-01-02T12:29:11.907Z",
+    "sha256": "43e0b930047007976698d3bf19bbc68828fd0489f6ec2df62766863b94f9f0b8"
+  },
+  "navigationPages": 38,
+  "excluded": 0,
+  "skippedLinks": [
+    {
+      "url": "https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/sign-studio/utilizando/",
+      "discoveredFrom": "https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/sign-studio/utilizando-o-sign/assinatura-de-documento/assinatura-de-documento/",
+      "reason": "Unsafe documentation redirect."
+    }
+  ],
+  "resources": 38,
+  "generatedAt": "2027-01-02T12:29:29.329Z",
+  "interpretation": "Official table of contents and linked in-scope HTML articles. Searchable metadata only. Read the live passage before making product claims."
+}

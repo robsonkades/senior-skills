@@ -79,7 +79,7 @@ official URL, checked date and verification state. Suggested states are
 `documented`, `conditional`, `inferred`, `not located` and `runtime verified`.
 An indexed or downloaded page is not automatically a documented answer.
 
-During this skill's creation, the public Orbit discovery search returned no
-matches for the three HCM integration topics. That is only a discovery gap in
-Orbit; the domain references use Senior's own documentation as primary evidence.
-No Postman workspace, collection or live customer system was needed or changed.
+Before writing integration code, match the target release to the actual OpenAPI,
+deployed WSDL or project code. If an operation, field or permission remains
+unconfirmed, report `[FONTE TÉCNICA/API PENDENTE]` with the missing evidence.
+Preserve any independently confirmed functional findings.

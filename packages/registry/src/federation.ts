@@ -23,7 +23,7 @@ import {
  * been used against npm and PyPI.
  *
  * A caller that genuinely wants a specific source qualifies the reference
- * (`company:java-performance`), which bypasses precedence entirely.
+ * (`official:senior-ged`), which bypasses precedence entirely.
  */
 export class RegistryFederation implements FederatedRegistry {
   readonly name = '<federation>';

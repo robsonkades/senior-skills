@@ -43,30 +43,36 @@ against the requested product and version before using their content as evidence
 
 ## Reproduce and search
 
-Requires Node.js 22.18 or later, already required by this repository. No npm packages, login,
-customer data or API credentials are needed. Run from the repository root:
+Use Node.js 22.18 or later. No npm packages, login, customer data or API credentials
+are needed. Run these read-only commands from the directory containing this skill's
+`SKILL.md`.
 
 ```powershell
-node skills/senior-hcm-specialist/scripts/documentation-index.mjs search afastamento
-node skills/senior-hcm-specialist/scripts/documentation-index.mjs search dadoscurriculo
-node skills/senior-hcm-specialist/scripts/documentation-index.mjs search estabilidade
-node skills/senior-hcm-specialist/scripts/documentation-index.mjs stats
+node scripts/documentation-index.mjs search afastamento
+node scripts/documentation-index.mjs search dadoscurriculo
+node scripts/documentation-index.mjs search estabilidade
+node scripts/documentation-index.mjs stats
 ```
 
 Search ignores accents and requires all supplied terms. It searches URLs, page titles and
-navigation paths, **not full article text**. It prints at most 30 matches; narrow the terms
-when needed. Search separate synonyms individually when the desired wording is unknown.
+navigation paths. Search article text separately. Each page defaults to 30 matches.
+Use `--limit` from 1 to 100 and pass the returned `nextOffset` to `--offset` until
+`nextOffset` is null. Try synonyms separately if the desired wording is unknown.
 Use the index as a locator, then read the live source and inspect the exact operation/section.
 
+## Maintain the source snapshot
+
+Only refresh when explicitly asked to update the inventory. Use the source package
+in a working checkout and preserve a backup. Never refresh an installed agent copy.
 For a fresh inventory, `refresh` replaces the local snapshot with the current navigation and
 sitemaps. `crawl all` then fetches all unvisited in-version HTML documents and follows their
 article links. A numeric limit runs a smaller batch. A subsequent crawl resumes entries still
 marked `indexed-only`; existing failures remain visible and are not silently retried.
 
 ```powershell
-node skills/senior-hcm-specialist/scripts/documentation-index.mjs refresh
-node skills/senior-hcm-specialist/scripts/documentation-index.mjs crawl all
-node --test skills/senior-hcm-specialist/scripts/documentation-index.test.mjs
+node scripts/documentation-index.mjs refresh
+node scripts/documentation-index.mjs crawl all
+node --test scripts/documentation-index.test.mjs
 ```
 
 The crawler uses four workers with a 100 ms delay per worker, a 20-second request timeout and

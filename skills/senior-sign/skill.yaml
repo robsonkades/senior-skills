@@ -1,0 +1,32 @@
+schemaVersion: 1
+name: senior-sign
+version: 1.1.0
+description: >-
+  Investigate, configure and troubleshoot Senior X SIGN (Sign Studio) using
+  verified official documentation. Use for envelopes, signers, signing order,
+  authentication, certificates, notifications, refusals and signature evidence.
+  Distinguish envelope management variants. Exclude repository administration,
+  process routing and external integration flow configuration.
+license: Apache-2.0
+keywords:
+  - senior
+  - sign
+  - sign-studio
+  - envelopes
+  - electronic-signatures
+  - digital-certificates
+files:
+  - SKILL.md
+  - skill.yaml
+  - references/
+  - scripts/
+capabilities:
+  - reads-source
+agentOverrides:
+  codex:
+    interface:
+      display_name: Senior SIGN
+      short_description: Investigate SIGN envelopes, signers and signature evidence
+      default_prompt: Use Senior SIGN to identify the active envelope variant, verify
+        the signing rules in official documentation and report the evidence,
+        recommended action and any missing contract or configuration.

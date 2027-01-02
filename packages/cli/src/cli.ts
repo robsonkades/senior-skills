@@ -27,11 +27,11 @@ instead of your user configuration.`;
 
 const EXAMPLES = `
 Examples:
-  $ senior-skills install java-performance
-  $ senior-skills install java-performance --agent codex
-  $ senior-skills install java-performance@1.2.0 --project
-  $ senior-skills search jvm
-  $ senior-skills info java-performance
+  $ senior-skills install senior-ged --project
+  $ senior-skills install senior-sign senior-bpm --agent codex --project
+  $ senior-skills install senior-hcm-specialist@1.2.0 --project
+  $ senior-skills search senior
+  $ senior-skills info senior-connect
   $ senior-skills update
   $ senior-skills doctor
 
@@ -84,7 +84,7 @@ export async function run(argv: readonly string[]): Promise<number> {
     program
       .command('install')
       .alias('i')
-      .argument('<skill...>', 'Skills to install, e.g. java-performance or java-performance@1.2.0')
+      .argument('<skill...>', 'Skills to install, e.g. senior-ged or senior-ged@1.1.0')
       .description('Install one or more skills')
       .option('-r, --registry <name>', 'Restrict resolution to one configured registry')
       .option('-f, --force', 'Replace an install whose files were modified')
@@ -181,7 +181,7 @@ export async function run(argv: readonly string[]): Promise<number> {
   program
     .command('create')
     .alias('new')
-    .argument('<name>', 'Package name, e.g. java-performance')
+    .argument('<name>', 'Name for the new package, e.g. my-specialist')
     .description('Scaffold a new skill or command package')
     .option('-k, --kind <kind>', 'Package kind: skill, command or workflow', 'skill')
     .option('-d, --directory <path>', 'Parent directory (default: current directory)')

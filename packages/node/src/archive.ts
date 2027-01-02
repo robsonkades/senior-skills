@@ -1,4 +1,3 @@
-import { Readable } from 'node:stream';
 import { createGunzip } from 'node:zlib';
 import * as tar from 'tar';
 import {
@@ -8,18 +7,6 @@ import {
   type ArchiveReader,
 } from '@senior-skills/core';
 
-/**
- * Reads `.tar.gz` payloads into memory.
- *
- * This class only *parses*; it deliberately makes no safety decisions. Entry paths, link
- * types and sizes are handed to the installer exactly as the archive recorded them, so every
- * rejection rule lives in one reviewed place (`SafeExtractor`) instead of being split across
- * a parser and a consumer.
- *
- * The one thing enforced here is resource exhaustion: decompression stops as soon as the
- * output exceeds the configured budget, which is what makes a gzip bomb a fast error rather
- * than an out-of-memory kill.
- */
 export interface ArchiveLimits {
   readonly maxEntries: number;
   readonly maxEntryBytes: number;
@@ -32,6 +19,10 @@ export const DEFAULT_ARCHIVE_LIMITS: ArchiveLimits = {
   maxTotalBytes: 64 * 1024 * 1024,
 };
 
+/**
+ * Parse gzip-compressed tar in memory. Reject malformed input and bound resource use.
+ * Preserve paths and link targets for the installer's SafeExtractor to validate.
+ */
 export class NodeArchiveReader implements ArchiveReader {
   private readonly limits: ArchiveLimits;
 
@@ -43,106 +34,96 @@ export class NodeArchiveReader implements ArchiveReader {
     const entries: ArchiveEntry[] = [];
     let totalBytes = 0;
 
-    const parser = new tar.Parser({
-      // Never let the parser itself resolve or strip anything; we want the raw recorded path.
-      strict: false,
-    });
+    const parser = new tar.Parser({ strict: true, platform: 'posix' });
+    // Bound all expanded bytes, including metadata, padding and trailing gzip members.
+    // Allow one header and one padding block per entry, plus the two end blocks.
+    const framingBytes = (this.limits.maxEntries + 1) * 1024;
+    const expansionLimit = this.limits.maxTotalBytes + framingBytes + parser.maxMetaEntrySize;
+    let expandedBytes = 0;
+    let current: ArchiveEntry | undefined;
+    let offset = 0;
 
-    const finished = new Promise<void>((resolve, reject) => {
-      parser.on('entry', (entry) => {
-        if (entries.length >= this.limits.maxEntries) {
-          reject(
-            new AgentSkillsError(
+    const drain = () => {
+      for (let event = parser.next(); event; event = parser.next()) {
+        if (event.type === 'entry') {
+          const entry = event.entry;
+          if (entries.length >= this.limits.maxEntries) {
+            throw new AgentSkillsError(
               ErrorCode.UNSAFE_ARCHIVE,
               `Archive contains more than ${this.limits.maxEntries} entries`,
               { data: { maxEntries: this.limits.maxEntries } },
-            ),
-          );
-          entry.resume();
-          return;
-        }
-
-        const chunks: Buffer[] = [];
-        let size = 0;
-
-        entry.on('data', (chunk: Buffer) => {
-          size += chunk.length;
-          totalBytes += chunk.length;
-          if (size > this.limits.maxEntryBytes) {
-            reject(
-              new AgentSkillsError(
-                ErrorCode.UNSAFE_ARCHIVE,
-                `Archive entry "${entry.path}" exceeds ${this.limits.maxEntryBytes} bytes`,
-                { data: { path: entry.path, maxEntryBytes: this.limits.maxEntryBytes } },
-              ),
             );
-            return;
           }
+          if (entry.ignore || !Number.isSafeInteger(entry.size) || entry.size < 0) {
+            throw new AgentSkillsError(ErrorCode.UNSAFE_ARCHIVE, 'Invalid archive entry');
+          }
+          if (entry.size > this.limits.maxEntryBytes) {
+            throw new AgentSkillsError(
+              ErrorCode.UNSAFE_ARCHIVE,
+              `Archive entry exceeds ${this.limits.maxEntryBytes} bytes`,
+              { data: { path: entry.path, maxEntryBytes: this.limits.maxEntryBytes } },
+            );
+          }
+          totalBytes += entry.size;
           if (totalBytes > this.limits.maxTotalBytes) {
-            reject(
-              new AgentSkillsError(
-                ErrorCode.UNSAFE_ARCHIVE,
-                `Archive expands to more than ${this.limits.maxTotalBytes} bytes`,
-                {
-                  details: ['This is the signature of a decompression bomb.'],
-                  data: { maxTotalBytes: this.limits.maxTotalBytes },
-                },
-              ),
+            throw new AgentSkillsError(
+              ErrorCode.UNSAFE_ARCHIVE,
+              `Archive expands to more than ${this.limits.maxTotalBytes} bytes`,
+              { data: { maxTotalBytes: this.limits.maxTotalBytes } },
             );
-            return;
           }
-          chunks.push(chunk);
-        });
-
-        entry.on('end', () => {
-          entries.push({
-            path: String(entry.path),
+          // Validate the declared size before allocating any space for the body.
+          current = {
+            path: entry.path,
             type: toEntryType(entry.type),
-            size,
+            size: entry.size,
             mode: entry.mode ?? 0,
-            ...(entry.linkpath == null ? {} : { linkTarget: String(entry.linkpath) }),
-            bytes: new Uint8Array(Buffer.concat(chunks)),
-          });
-        });
-      });
-
-      parser.on('error', (cause: Error) =>
-        reject(
-          new AgentSkillsError(ErrorCode.UNSAFE_ARCHIVE, 'Could not read archive', {
-            details: [cause.message],
-            hints: ['The download may be truncated or is not a valid .tar.gz'],
-            cause,
-          }),
-        ),
-      );
-      parser.on('end', () => resolve());
-    });
+            ...(entry.linkpath == null ? {} : { linkTarget: entry.linkpath }),
+            bytes: new Uint8Array(entry.size),
+          };
+          offset = 0;
+        } else if (event.type === 'body') {
+          if (!current || offset + event.data.length > current.size) {
+            throw new AgentSkillsError(ErrorCode.UNSAFE_ARCHIVE, 'Unexpected archive body');
+          }
+          current.bytes.set(event.data, offset);
+          offset += event.data.length;
+        } else if (event.type === 'entryEnd') {
+          if (!current || offset !== current.size) {
+            throw new AgentSkillsError(ErrorCode.UNSAFE_ARCHIVE, 'Incomplete archive entry');
+          }
+          entries.push(current);
+          current = undefined;
+        }
+      }
+    };
 
     const gunzip = createGunzip();
-    gunzip.on('error', () => {
-      /* surfaced through the pipeline promise below */
-    });
-
-    await Promise.all([
-      finished,
-      new Promise<void>((resolve, reject) => {
-        Readable.from([Buffer.from(data)])
-          .pipe(gunzip)
-          .on('error', (cause: Error) =>
-            reject(
-              new AgentSkillsError(ErrorCode.UNSAFE_ARCHIVE, 'Could not decompress archive', {
-                details: [cause.message],
-                cause,
-              }),
-            ),
-          )
-          .pipe(parser)
-          .on('finish', () => resolve())
-          .on('error', reject);
-      }),
-    ]);
-
-    return entries;
+    try {
+      gunzip.end(data);
+      for await (const chunk of gunzip) {
+        expandedBytes += chunk.length;
+        if (expandedBytes > expansionLimit) {
+          throw new AgentSkillsError(
+            ErrorCode.UNSAFE_ARCHIVE,
+            'Archive exceeds its expansion limit',
+          );
+        }
+        parser.push(chunk);
+        drain();
+      }
+      parser.end();
+      drain();
+      return entries;
+    } catch (cause) {
+      if (cause instanceof AgentSkillsError) throw cause;
+      throw new AgentSkillsError(ErrorCode.UNSAFE_ARCHIVE, 'Could not read archive', {
+        hints: ['The download may be truncated or is not a valid .tar.gz'],
+        cause,
+      });
+    } finally {
+      gunzip.destroy();
+    }
   }
 }
 

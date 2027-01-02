@@ -1,0 +1,30 @@
+schemaVersion: 1
+name: senior-connect
+version: 1.1.0
+description: >-
+  Design, investigate and troubleshoot integrations implemented in Senior
+  Connect using verified official documentation. Use for its REST and JOB
+  flows, actions, mappings, credentials, connectivity, deployment, versioning,
+  monitoring and reprocessing. Exclude generic API questions, native services
+  and business rules owned by connected systems.
+license: Apache-2.0
+keywords:
+  - senior
+  - connect
+  - integration-flows
+  - monitoring
+  - documentation-research
+files:
+  - SKILL.md
+  - skill.yaml
+  - references/
+  - scripts/
+capabilities:
+  - reads-source
+agentOverrides:
+  codex:
+    interface:
+      display_name: Senior Connect
+      short_description: Design and diagnose documented Senior Connect integrations
+      default_prompt: Use Senior Connect to investigate the integration, verify its configuration
+        against the official manual, and report the supported action, evidence and remaining gaps.

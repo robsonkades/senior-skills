@@ -22,7 +22,7 @@ body:
       label: How to reproduce
       description: The exact commands, starting from a clean state if possible.
       placeholder: |
-        1. senior-skills install feature-engineering --agent codex
+        1. senior-skills install senior-ged --agent codex --project
         2. ...
       render: shell
     validations:

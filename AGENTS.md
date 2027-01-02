@@ -2,12 +2,11 @@
 
 ## Project
 
-`senior-skills` maintains 33 approved skills: 17 feature skills, their 15 direct
-supporting skills and the independent `senior-hcm-specialist` documentation skill.
-The approved set is listed in `scripts/feature-catalog.test.mjs`.
-All dependencies, optional dependencies and suggestions must stay within that set. Keep the
-instructions usable without handoffs to removed catalogs. Expanding the catalog requires an
-explicit scope decision; transitive links are not a reason to restore removed skill groups.
+`senior-skills` maintains exactly five independent specialists for HCM, GED, SIGN,
+Senior Connect and BPM. The approved names are listed in `scripts/specialist-catalog.test.mjs`.
+Keep each skill self-contained, with no dependencies, optional dependencies, suggestions,
+handoffs or links to files in another package. Route each decision to one local guide.
+Expanding the catalog requires an explicit scope decision.
 
 ## Development
 

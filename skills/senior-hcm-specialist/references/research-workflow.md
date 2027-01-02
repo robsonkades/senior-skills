@@ -1,8 +1,8 @@
 # Research an arbitrary HCM question
 
-Use this procedure for every topic, including ones with no local case note. The
-documentation index provides locators for a large domain; the answer must come
-from the relevant documentation content, read for the current question.
+Use this procedure when a question needs general research or a specific claim
+still lacks evidence. The index locates sources. Read the applicable article
+for the current question before using it to support an answer.
 
 ## Translate the question into evidence needs
 
@@ -17,7 +17,7 @@ baseline and state that scope. Ask for another version, module or scenario only
 when it materially changes the result. Product names in search results must not
 override the product in the user's question.
 
-Select the [module/topic map](documentation-navigation.md). Prefer process guides
+Locate the relevant module in the official navigation. Prefer process guides
 for behavior, screen help for field semantics and configuration, customization
 references for rules/functions, and service contracts for API capabilities.
 One question can require several of these source types; module boundaries do not
@@ -113,9 +113,9 @@ not answer the user.
 
 For calculations, read the documented inputs, basis, reference dates and exclusions.
 For procedures, inspect prerequisites and the effect of each relevant parameter.
-For diagnostics, compare a documented expected behavior with supplied observations;
-propose a targeted check when several causes remain possible. For APIs, use the
-[contract investigation guide](native-service-investigation.md) conditionally.
+For diagnostics, compare documented behavior with supplied observations and
+propose a targeted check when several causes remain possible. For APIs, verify
+the contract, direction, permissions and actual response fields before claiming fit.
 
 Do not fill evidence gaps from general HR practice, a similar module or a guessed
 field name. A documented configurable rule does not establish the value used in

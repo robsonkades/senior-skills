@@ -1,0 +1,32 @@
+schemaVersion: 1
+name: senior-bpm
+version: 1.1.0
+description: >-
+  Model, investigate and troubleshoot Senior BPM processes against the official
+  7.0.0 documentation. Use for process versions, forms, variables, decisions,
+  task assignment, permissions, calendars, SLAs, events and process-side
+  integrations. Exclude administration of external document repositories,
+  signing envelopes, integration platforms and connected business systems.
+license: Apache-2.0
+keywords:
+  - senior
+  - bpm
+  - workflow
+  - process-modeling
+  - documentation-research
+  - troubleshooting
+files:
+  - SKILL.md
+  - skill.yaml
+  - references/
+  - scripts/
+capabilities:
+  - reads-source
+agentOverrides:
+  codex:
+    interface:
+      display_name: Senior BPM
+      short_description: Model and diagnose Senior BPM workflows with official evidence
+      default_prompt: Use Senior BPM to examine this workflow against the official
+        7.0.0 manual, check the applicable version and task settings, and give
+        a verified answer with the next test and any missing evidence.

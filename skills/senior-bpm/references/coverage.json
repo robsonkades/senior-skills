@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "manual": "https://documentacao.senior.com.br/bpm/7.0.0/",
+  "entry": "https://documentacao.senior.com.br/bpm/7.0.0/index.html",
+  "source": {
+    "url": "https://documentacao.senior.com.br/bpm/7.0.0/adata/maintoc.json",
+    "fetchedAt": "2027-01-02T12:29:11.696Z",
+    "sha256": "d2ef867da0d1710b7a41e8b53288c9d433a29c63d7f4476f865dbc27cf46a483"
+  },
+  "navigationPages": 60,
+  "excluded": 1,
+  "skippedLinks": [
+    {
+      "url": "https://documentacao.senior.com.br/bpm/7.0.0/index/",
+      "discoveredFrom": "https://documentacao.senior.com.br/bpm/7.0.0/processos/",
+      "reason": "Soft 404: vendor error page returned HTTP 200."
+    }
+  ],
+  "resources": 60,
+  "generatedAt": "2027-01-02T12:29:36.673Z",
+  "interpretation": "Official table of contents and linked in-scope HTML articles. Searchable metadata only. Read the live passage before making product claims."
+}

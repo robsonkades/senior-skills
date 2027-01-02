@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "manual": "https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/senior-connect/",
+  "entry": "https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/senior-connect/index.html",
+  "source": {
+    "url": "https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/senior-connect/adata/maintoc.json",
+    "fetchedAt": "2027-01-02T12:29:11.705Z",
+    "sha256": "e2db3a15d17fd56856f891d9018b137156f79ebf2b4e68a0e670dbed943ae6d4"
+  },
+  "navigationPages": 44,
+  "excluded": 0,
+  "skippedLinks": [],
+  "resources": 45,
+  "generatedAt": "2027-01-02T12:29:31.940Z",
+  "interpretation": "Official table of contents and linked in-scope HTML articles. Searchable metadata only. Read the live passage before making product claims."
+}

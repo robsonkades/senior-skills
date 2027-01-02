@@ -58,9 +58,9 @@ instead of replacing it with a guessed prefix.
 
 Source: [RS integration service](https://documentacao.senior.com.br/gestao-de-pessoas-hcm/6.10.4/webservices/com_senior_g5_rh_rs_integracoes/).
 
-For FR320CON configuration, return limits and its documented lack of user
-abrangência enforcement, read
-[configured table reads](native-service-investigation.md#configured-table-reads-in-hcm-6104).
+Check [FR320CON](https://documentacao.senior.com.br/gestao-de-pessoas-hcm/6.10.4/vetorh/fr320con/)
+for enabled tables, excluded fields and the return limit. This service ignores
+user abrangência. Verify authorized row scope separately before querying.
 
 ## ASO: native maintenance is not retrieval
 

@@ -1,0 +1,32 @@
+schemaVersion: 1
+name: senior-ged
+version: 1.1.0
+description: >-
+  Investigate, configure and troubleshoot Senior X GED document management
+  using verified official documentation. Use for folders, document access,
+  permission inheritance, publication, review, versions, expiration, recovery,
+  downloads and document-side integration actions. Exclude envelope management,
+  signer authentication, process orchestration and external integration flows.
+license: Apache-2.0
+keywords:
+  - senior
+  - ged
+  - document-management
+  - permissions
+  - document-lifecycle
+  - documentation-research
+files:
+  - SKILL.md
+  - skill.yaml
+  - references/
+  - scripts/
+capabilities:
+  - reads-source
+agentOverrides:
+  codex:
+    interface:
+      display_name: Senior GED
+      short_description: Verify document access and lifecycle in Senior X GED
+      default_prompt: Use Senior GED to investigate this document or folder,
+        check the relevant official guidance and tenant evidence, and explain
+        the next action, verification and unresolved gaps.

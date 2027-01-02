@@ -242,8 +242,16 @@ after(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-describe('feature catalog', () => {
-  it('installs the 32 feature and supporting skills without independent domain skills', async () => {
+const specialists = [
+  'senior-bpm',
+  'senior-connect',
+  'senior-ged',
+  'senior-hcm-specialist',
+  'senior-sign',
+];
+
+describe('domain catalog', () => {
+  it('installs exactly the five specialists together with suggestions enabled', async () => {
     const catalogHome = join(root, 'catalog-home');
     const catalogProject = join(root, 'catalog-project');
     await mkdir(catalogProject, { recursive: true });
@@ -256,7 +264,7 @@ describe('feature catalog', () => {
     const result = await cli(
       [
         'install',
-        'collaborative-feature-definition',
+        ...specialists,
         '--with-suggests',
         '--registry',
         'catalog',
@@ -272,125 +280,125 @@ describe('feature catalog', () => {
     for (const agentDirectory of ['.claude', '.agents']) {
       const installed = join(catalogProject, agentDirectory, 'skills');
       const directories = await readdir(installed, { withFileTypes: true });
-      assert.equal(
-        directories.filter((entry) => entry.isDirectory() && !entry.name.startsWith('.')).length,
-        32,
-      );
-      assert.ok(!directories.some((entry) => entry.name === 'senior-hcm-specialist'));
-      for (const name of [
-        'collaborative-feature-definition',
-        'feature-engineering',
-        'feature-execution',
-        'requirements-and-acceptance',
-      ]) {
-        assert.match(await readFile(join(installed, name, 'SKILL.md'), 'utf8'), /name:/);
+      const installedNames = directories
+        .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+        .map((entry) => entry.name)
+        .sort();
+      assert.deepEqual(installedNames, specialists);
+      for (const name of specialists) {
+        const entryPath = join(installed, name, 'SKILL.md');
+        const document = await readFile(entryPath, 'utf8');
+        assert.ok(document.split(/\r?\n/).includes(`name: ${name}`));
+        const receiptPath = join(installed, '.senior-skills', 'receipts', `${name}.json`);
+        const receiptText = await readFile(receiptPath, 'utf8');
+        const receipt = JSON.parse(receiptText) as { installedWith: string };
+        assert.match(receipt.installedWith, /^@senior-skills\/cli@/);
       }
-      const receipt = JSON.parse(
-        await readFile(
-          join(installed, '.senior-skills', 'receipts', 'feature-engineering.json'),
-          'utf8',
-        ),
-      ) as { installedWith: string };
-      assert.match(receipt.installedWith, /^@senior-skills\/cli@/);
     }
-    assert.match(
-      await readFile(join(catalogProject, 'skills.lock'), 'utf8'),
-      /generatedWith:.*@senior-skills\/cli@/,
-    );
+    const lockPath = join(catalogProject, 'skills.lock');
+    const lock = await readFile(lockPath, 'utf8');
+    assert.match(lock, /generatedWith:.*@senior-skills\/cli@/);
   });
-});
 
-describe('domain catalog', () => {
-  it('finds, describes and installs the HCM specialist by registry name', async () => {
-    const catalogHome = join(root, 'domain-catalog-home');
-    const catalogProject = join(root, 'domain-catalog-project');
-    await mkdir(catalogProject, { recursive: true });
-    const options = { home: catalogHome, cwd: catalogProject };
-    const removed = await cli(['registry', 'remove', 'official'], options);
-    assert.equal(removed.code, 0, removed.stderr);
-    const added = await cli(['registry', 'add', 'catalog', repoRoot, '--kind', 'local'], options);
-    assert.equal(added.code, 0, added.stderr);
+  for (const name of specialists) {
+    it(`finds, describes and installs ${name} alone by registry name`, async () => {
+      const catalogHome = join(root, `${name}-home`);
+      const catalogProject = join(root, `${name}-project`);
+      await mkdir(catalogProject, { recursive: true });
+      const options = { home: catalogHome, cwd: catalogProject };
+      const removed = await cli(['registry', 'remove', 'official'], options);
+      assert.equal(removed.code, 0, removed.stderr);
+      const added = await cli(['registry', 'add', 'catalog', repoRoot, '--kind', 'local'], options);
+      assert.equal(added.code, 0, added.stderr);
 
-    const name = 'senior-hcm-specialist';
-    const search = await cli(['search', name, '--registry', 'catalog', '--json'], options);
-    assert.equal(search.code, 0, search.stderr);
-    const matches = JSON.parse(search.stdout) as {
-      name: string;
-      latest: string;
-      registry: string;
-    }[];
-    const match = matches.find((entry) => entry.name === name);
-    assert.ok(match, 'The HCM specialist must be discoverable in the catalog');
-    assert.equal(match.registry, 'catalog');
+      const search = await cli(['search', name, '--registry', 'catalog', '--json'], options);
+      assert.equal(search.code, 0, search.stderr);
+      const matches = JSON.parse(search.stdout) as {
+        name: string;
+        latest: string;
+        registry: string;
+      }[];
+      const match = matches.find((entry) => entry.name === name);
+      assert.ok(match, `${name} must be discoverable in the catalog`);
+      assert.equal(match.registry, 'catalog');
 
-    const info = await cli(['info', name, '--registry', 'catalog', '--json'], options);
-    assert.equal(info.code, 0, info.stderr);
-    const metadata = JSON.parse(info.stdout) as {
-      name: string;
-      manifest: { name: string; version: string };
-    };
-    assert.equal(metadata.name, name);
-    assert.equal(metadata.manifest.name, name);
-    assert.equal(metadata.manifest.version, match.latest);
+      const info = await cli(['info', name, '--registry', 'catalog', '--json'], options);
+      assert.equal(info.code, 0, info.stderr);
+      const metadata = JSON.parse(info.stdout) as {
+        name: string;
+        manifest: { name: string; version: string };
+      };
+      assert.equal(metadata.name, name);
+      assert.equal(metadata.manifest.name, name);
+      assert.equal(metadata.manifest.version, match.latest);
 
-    const result = await cli(
-      [
-        'install',
-        name,
-        '--registry',
-        'catalog',
-        '--agent',
-        'all',
-        '--project',
-        '--project-root',
-        catalogProject,
-        '--json',
-      ],
-      options,
-    );
-    assert.equal(result.code, 0, result.stderr);
-    const report = JSON.parse(result.stdout) as {
-      resolved: { name: string; direct: boolean }[];
-      installed: { name: string; version: string; agent: string }[];
-    };
-    assert.deepEqual(
-      report.resolved.map(({ name, direct }) => ({ name, direct })),
-      [{ name, direct: true }],
-    );
-    assert.deepEqual(report.installed.map((entry) => entry.agent).sort(), ['claude-code', 'codex']);
-    for (const entry of report.installed) {
-      assert.equal(entry.name, name);
-      assert.equal(entry.version, match.latest);
-    }
+      const result = await cli(
+        [
+          'install',
+          name,
+          '--registry',
+          'catalog',
+          '--agent',
+          'all',
+          '--project',
+          '--project-root',
+          catalogProject,
+          '--json',
+        ],
+        options,
+      );
+      assert.equal(result.code, 0, result.stderr);
+      const report = JSON.parse(result.stdout) as {
+        resolved: { name: string; direct: boolean }[];
+        installed: { name: string; version: string; agent: string }[];
+      };
+      const resolved = report.resolved.map(({ name, direct }) => ({ name, direct }));
+      assert.deepEqual(resolved, [{ name, direct: true }]);
+      const agents = report.installed.map((entry) => entry.agent).sort();
+      assert.deepEqual(agents, ['claude-code', 'codex']);
+      for (const entry of report.installed) {
+        assert.equal(entry.name, name);
+        assert.equal(entry.version, match.latest);
+      }
 
-    for (const agentDirectory of ['.claude', '.agents']) {
-      const installedRoot = join(catalogProject, agentDirectory, 'skills');
-      const directories = await readdir(installedRoot, { withFileTypes: true });
-      assert.deepEqual(
-        directories
+      const references = join(repoRoot, 'skills', name, 'references');
+      const referenceNames = await readdir(references);
+      assert.ok(referenceNames.length > 0, `${name} should ship its references`);
+      const files = referenceNames.map((file) => join('references', file));
+      assert.ok(referenceNames.includes('documentation-index.jsonl'));
+      assert.ok(referenceNames.includes('coverage.json'));
+      files.push('scripts/documentation-index.mjs', 'scripts/documentation-read.mjs');
+
+      for (const agentDirectory of ['.claude', '.agents']) {
+        const installedRoot = join(catalogProject, agentDirectory, 'skills');
+        const directories = await readdir(installedRoot, { withFileTypes: true });
+        const installedNames = directories
           .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
-          .map((entry) => entry.name),
-        [name],
-      );
-      assert.match(
-        await readFile(join(installedRoot, name, 'SKILL.md'), 'utf8'),
-        /name: senior-hcm-specialist/,
-      );
-      for (const file of [
-        'references/documentation-index.jsonl',
-        'scripts/documentation-index.mjs',
-        'scripts/documentation-read.mjs',
-      ]) {
-        const source = await readFile(join(repoRoot, 'skills', name, file));
-        const installed = await readFile(join(installedRoot, name, file));
-        assert.equal(
-          createHash('sha256').update(installed).digest('hex'),
-          createHash('sha256').update(source).digest('hex'),
-          `${agentDirectory} must preserve the packaged ${file}`,
-        );
+          .map((entry) => entry.name);
+        assert.deepEqual(installedNames, [name]);
+        const installedEntry = join(installedRoot, name, 'SKILL.md');
+        const entryText = await readFile(installedEntry, 'utf8');
+        assert.ok(entryText.split(/\r?\n/).includes(`name: ${name}`));
+        const scriptRoot = join(installedRoot, name, 'scripts');
+        const indexScript = join(scriptRoot, 'documentation-index.mjs');
+        const readScript = join(scriptRoot, 'documentation-read.mjs');
+        const { stdout: stats } = await run(process.execPath, [indexScript, 'stats']);
+        const coverage = JSON.parse(stats) as { resources: number };
+        assert.ok(coverage.resources > 0);
+        const { stdout: help } = await run(process.execPath, [readScript, '--help']);
+        assert.match(help, /documentation-read\.mjs URL/);
+        for (const file of files) {
+          const sourcePath = join(repoRoot, 'skills', name, file);
+          const installedPath = join(installedRoot, name, file);
+          const source = await readFile(sourcePath);
+          const installed = await readFile(installedPath);
+          const actual = createHash('sha256').update(installed).digest('hex');
+          const expected = createHash('sha256').update(source).digest('hex');
+          assert.equal(actual, expected, `${agentDirectory} must preserve the packaged ${file}`);
+        }
       }
-    }
-  });
+    });
+  }
 });
 
 describe('cli basics', () => {
@@ -399,6 +407,7 @@ describe('cli basics', () => {
     assert.equal(result.code, 0);
     assert.match(result.stdout, /senior-skills install/);
     assert.match(result.stdout, /Usage: senior-skills/);
+    for (const name of specialists) assert.ok(result.stdout.includes(name), name);
   });
 
   it('prints its version', async () => {

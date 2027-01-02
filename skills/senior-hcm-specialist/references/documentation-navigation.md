@@ -3,7 +3,7 @@
 Use this map for questions across the documented HCM product. The initial absence,
 recruitment/ASO and stability notes are optional examples of previous research;
 they do not define the skill's supported topics. A new question starts a new
-evidence search using [research-workflow.md](research-workflow.md).
+evidence search in the applicable edition and module.
 
 The baseline is [Gestão de Pessoas | HCM 6.10.4](https://documentacao.senior.com.br/gestao-de-pessoas-hcm/6.10.4/index.html).
 The local index combines the complete retrieved navigation and sitemaps with
@@ -52,8 +52,8 @@ When metadata does not locate the answer:
 3. Open the module/process hub below and follow the relevant menu branch. The index
    records `navigation` breadcrumb paths, and fetched articles record
    `outgoingLinks`; these provide alternatives to keyword matching.
-4. Open the candidate article and search its body using the reader or browser
-   described in [research-workflow.md](research-workflow.md). Follow its field,
+4. Open the candidate article and search its body in a browser or with
+   `node scripts/documentation-read.mjs "<URL>" --find "<term>"`. Follow its field,
    process, rule, related-screen and integration references as needed.
 5. If still unresolved, use the portal's search or an official-domain web search,
    including the exact release path and a distinctive phrase. A search snippet is
@@ -121,8 +121,7 @@ XTended top-level hubs. Prefer reachable component pages and explicit applicabil
 notices in the service/module article. A navigation failure is not evidence that a
 product feature does not exist.
 
-Read [coverage.md](coverage.md) for inventory states, source boundaries, exclusions
-and maintenance commands; [coverage.json](coverage.json) contains snapshot counters.
+The [snapshot counters](coverage.json) describe the inventory at collection time.
 The map and cached notes do not remove the need to read substantive sources for
 each new question. Binary attachments need an appropriate reader when their contents
 matter. Refreshing metadata does not automatically validate cached conclusions.
